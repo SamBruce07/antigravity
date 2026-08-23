@@ -15,15 +15,26 @@ library(tidyverse)
 ```{r}
 #| label: storms-plot
 storms |>
-  distinct(year, name) |>
-  count(year) |>
-  ggplot(aes(x = year, y = n)) +
-  geom_line() +
-  geom_point() +
+  filter(status %in% c("tropical depression", "tropical storm", "hurricane")) |>
+  distinct(year, name, status) |>
+  count(year, status) |>
+  mutate(status = fct_relevel(status, "tropical depression", "tropical storm", "hurricane")) |>
+  ggplot(aes(x = year, y = n, fill = status)) +
+  geom_area() +
+  scale_fill_manual(
+    values = c(
+      "tropical depression" = "lightblue",
+      "tropical storm" = "orange",
+      "hurricane" = "darkred"
+    ),
+    labels = c("Tropical Depression", "Tropical Storm", "Hurricane")
+  ) +
   labs(
-    title = "Number of Named Storms per Year",
+    title = "Annual Storm Counts by Type",
+    subtitle = "Counts of tropical depressions, tropical storms, and hurricanes per year",
     x = "Year",
-    y = "Number of Storms"
+    y = "Number of Storms",
+    fill = "Storm Type"
   )
 ```
 
